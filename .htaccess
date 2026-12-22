@@ -1,0 +1,43 @@
+ErrorDocument 404 /404.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Keep source files and Git data private
+RewriteRule ^(_source|\.git)(/|$) - [F,L]
+RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
+
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Addresses from the previous website
+RewriteRule ^about-arcs/?$ /arcs-information/ [L,R=301]
+RewriteRule ^about/?$ /who-we-are/ [L,R=301]
+RewriteRule ^(project-partners|cross-country-initiative)/?$ /partners/ [L,R=301]
+RewriteRule ^arcs-consortium-members/?$ /partners/#consortium [L,R=301,NE]
+RewriteRule ^malawi-partners/?$ /partners/#malawi [L,R=301,NE]
+RewriteRule ^ethiopia-partners/?$ /partners/#ethiopia [L,R=301,NE]
+RewriteRule ^our-stories/?$ /updates/ [L,R=301]
+RewriteRule ^blog-list1?/?$ /publications/ [L,R=301]
+RewriteRule ^felix-mithi-story/?$ /updates/mzimba-farmers-turn-forecasts-into-resilience/ [L,R=301]
+RewriteRule ^mary-mangani-story/?$ /updates/mary-mangani-the-soil-doctor/ [L,R=301]
+RewriteRule ^christina-kamtuliro-story/?$ /updates/black-gold-in-ntchisi/ [L,R=301]
+RewriteRule ^elina-ngwira-story/?$ /updates/every-drop-counts-in-rumphi/ [L,R=301]
+RewriteRule ^first-african-met-society-conference/?$ /updates/arcs-at-first-afms-conference/ [L,R=301]
+RewriteRule ^africa-climate-summit/?$ /updates/arcs-at-africa-climate-summit-2/ [L,R=301]
+RewriteRule ^malawis-rainfall-during-el-nino/?$ /publications/malawi-rainfall-during-el-nino/ [L,R=301]
+RewriteRule ^why-institutional-mapping-matters/?$ /publications/why-institutional-mapping-matters/ [L,R=301]
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/html "access plus 0 seconds"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
