@@ -420,10 +420,11 @@ dt{font-size:14px;color:var(--grey)}
 .js .group-logos li{opacity:0;transform:scale(.7);transition:opacity .4s calc(var(--i)*90ms + .1s),transform .65s cubic-bezier(.34,1.5,.64,1) calc(var(--i)*90ms + .1s)}
 .js .group-logos.in li{opacity:1;transform:none}
 #consortium .group-logos img{width:calc(var(--w)*1.35)}
-.team{margin-top:88px}
-.team>h3{margin-bottom:28px;font-size:24px}
+.team-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:28px 40px;margin-top:56px}
+.team-row+.team-row{padding-top:56px;border-top:1px solid var(--line)}
+.team-row h3{font-size:24px}
 /* each biography follows its person in the page; dense flow lets it open across the full width below that person's row */
-.team-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:dense;column-gap:24px}
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:0 24px}
 .member{display:flex;flex-direction:column}
 .member .media{aspect-ratio:4/5;border-radius:12px;background:#e6e9e4}
 .blank{position:absolute;inset:0;width:100%;height:100%;fill:#b3bab0}
@@ -446,11 +447,30 @@ dt{font-size:14px;color:var(--grey)}
 .bio h4{margin:0 0 8px;font-size:20px}
 .bio p{max-width:820px}
 
+/* fast travel: one short line per section down the left side, with its title on hover */
+.rail{display:none}
+.group{scroll-margin-top:-80px}
+.team-row{scroll-margin-top:-40px}
+#steering-committee{scroll-margin-top:80px}
+@media (min-width:961px){
+.js .rail{position:fixed;z-index:40;left:0;top:50%;display:block;translate:0 -50%}
+.rail a{position:relative;display:flex;align-items:center;width:clamp(40px,calc(50vw - 636px),72px);height:44px;padding-left:10px}
+.rail a::before{content:'';width:20px;height:2px;border-radius:2px;background:var(--black);opacity:.28;transition:width .3s var(--ease),opacity .3s,background .2s}
+.rail .light::before{background:#fff;opacity:.55}
+.rail a[aria-current]::before{width:22px;opacity:1}
+.rail a:hover::before,.rail a:focus-visible::before{opacity:1}
+.rail a:focus-visible{outline-offset:-4px}
+.rail span{position:absolute;left:40px;padding:6px 14px;border-radius:999px;background:var(--black);color:#fff;font-size:14px;line-height:1.4;white-space:nowrap;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
+.rail a:focus-visible span{opacity:1;transform:none}
+}
+@media (min-width:961px) and (hover:hover){.rail a:hover span{opacity:1;transform:none}}
+
 @media (max-width:960px){
 .group-row{grid-template-columns:minmax(0,1fr)}
 .team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .member{padding-top:24px}
-.team>h3{margin-bottom:4px}
+.team-row{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:40px}
+.team-row+.team-row{padding-top:40px}
 .cards,.entries.grid{grid-template-columns:repeat(2,1fr)}
 .pub-rows a{grid-template-columns:168px 1fr auto;gap:8px 28px}
 .pub-rows .media{grid-column:1;grid-row:1/4}
@@ -539,7 +559,6 @@ dt{font-size:14px;color:var(--grey)}
 .group-logos li{width:50%;height:124px}
 #consortium .group-logos li{height:124px}
 #consortium .group-logos img{width:calc(var(--w)*.86)}
-.team{margin-top:64px}
 .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 .member-more{gap:8px}
 .bio-card{padding:24px 22px}

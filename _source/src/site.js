@@ -153,6 +153,23 @@ if (team) {
   }))
 }
 
+/* fast travel: marks the section being read, and turns each line white while it is over a photo or the footer */
+const rail = document.querySelector('[data-rail]')
+if (rail) {
+  document.body.append(rail) // <main> moves as the footer slides in, which would carry the lines with it
+  const links = $$('a', rail), stops = links.map((a) => document.getElementById(a.hash.slice(1))), dark = $$('.hero, .closing, .site-footer')
+  const mark = () => {
+    const areas = dark.map((el) => el.getBoundingClientRect()), tops = links.map((a) => { const r = a.getBoundingClientRect(); return r.top + r.height / 2 })
+    let now = -1
+    stops.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * 0.4) now = i })
+    links.forEach((a, i) => {
+      a.classList.toggle('light', areas.some((r) => r.top < tops[i] && r.bottom > tops[i]))
+      if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current')
+    })
+  }
+  addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); addEventListener('resize', mark); mark()
+}
+
 /* partner filters, also reachable by address: /partners/#malawi */
 const filters = $$('[data-filter]')
 if (filters.length) {

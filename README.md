@@ -24,6 +24,6 @@ Edit files in `_source/src/`, not the generated pages, then run this from `_sour
   - `logos/`: partner logos
   - `brand/`: ARCS logo and icons
   - `originals/`: full-size files the photos were made from. Kept on this computer only: Git ignores this folder, so back it up separately
-- Who We Are page: section text in `groups`, and SAMPLE people in `members`, both in `_source/src/data.mjs`; replace the people before launch
+- Who We Are page: section text in `groups`, and SAMPLE people in `team` (one list per group), both in `_source/src/data.mjs`; replace the people before launch
 - Photo and green text box above the footer: `closings` and `closingPhotos` in `_source/src/data.mjs`
 - ARCS Information page: `_source/src/content/arcs-information.md`

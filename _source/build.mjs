@@ -2,7 +2,7 @@
 import { readFileSync as read, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { createHash } from 'node:crypto'
-import { site, stats, partners, partnerFilters, linkedinPosts, externalPublications, featuredPublications, featuredUpdates, faqs, contacts, people, operations, approach, woredas, malawiDistricts, practice, groups, members, closings, closingPhotos } from './src/data.mjs'
+import { site, stats, partners, partnerFilters, linkedinPosts, externalPublications, featuredPublications, featuredUpdates, faqs, contacts, people, operations, approach, woredas, malawiDistricts, practice, groups, team, closings, closingPhotos } from './src/data.mjs'
 
 const root = import.meta.dirname, out = join(root, '..'), src = join(root, 'src')
 // Only generated folders are cleared; everything else in the repository is left alone.
@@ -221,11 +221,16 @@ const logoSize = (logo) => { // logos cover a similar area whatever their shape
   return `width="${w}" height="${h}" style="--w:${Math.round(Math.sqrt(9200 * w / h))}px"`
 }
 const portrait = (m) => (m.photo ? img(m.photo, m.name, { sizes: '(min-width: 960px) 240px, 50vw', parallax: false }) : `<div class="media"><svg class="blank" viewBox="0 0 80 100" role="img" aria-label="Photo to come"><circle cx="40" cy="42" r="15"/><path d="M10 100c0-20 12-34 30-34s30 14 30 34Z"/></svg></div>`)
-const team = `<div class="team"><h3 data-reveal>Meet the team</h3><div class="team-grid" data-team>${members.map((m, i) => `<article class="member" data-reveal>${portrait(m)}<h4>${t(m.name)}</h4><p>${t(m.title)}<br>${t(m.organisation)}</p><div class="member-foot"><a class="member-link" href="${m.linkedin || site.linkedin}" target="_blank" rel="noopener">${linkedinIcon}<span class="sr">${t(m.name)} on LinkedIn, opens in a new tab</span></a><button type="button" class="member-more" aria-expanded="false" aria-controls="bio-${i + 1}"><span>Biography<span class="sr"> of ${t(m.name)}</span></span><span class="plus" aria-hidden="true"></span></button></div></article><div class="bio" id="bio-${i + 1}"><div><div class="bio-card"><h4>${t(m.name)}</h4><p>${t(m.bio)}</p></div></div></div>`).join('')}</div></div>`
+let n = 0
+const member = (m) => { n++; return `<article class="member" data-reveal>${portrait(m)}<h4>${t(m.name)}</h4><p>${t(m.title)}<br>${t(m.organisation)}</p><div class="member-foot"><a class="member-link" href="${m.linkedin || site.linkedin}" target="_blank" rel="noopener">${linkedinIcon}<span class="sr">${t(m.name)} on LinkedIn, opens in a new tab</span></a><button type="button" class="member-more" aria-expanded="false" aria-controls="bio-${n}"><span>Biography<span class="sr"> of ${t(m.name)}</span></span><span class="plus" aria-hidden="true"></span></button></div></article><div class="bio" id="bio-${n}"><div><div class="bio-card"><h4>${t(m.name)}</h4><p>${t(m.bio)}</p></div></div></div>` }
+const teams = `<section class="wrap group team" id="team" data-team><h2 data-reveal>Meet the team</h2>${team.map((g) => `<div class="team-row" id="${slugify(g.title)}"><h3 data-reveal>${g.title}</h3><div class="team-grid">${g.members.map(member).join('')}</div></div>`).join('')}</section>`
+const stops = [groups[0], ...team.map((g) => ({ id: slugify(g.title), title: g.title })), ...groups.slice(1)] // same order as the page
+const rail = `<nav class="rail" aria-label="On this page" data-rail>${stops.map((s) => `<a href="#${s.id}"><span>${s.title}</span></a>`).join('')}</nav>`
 page('/who-we-are/', {
   title: 'Who We Are', description: 'Meet the Norwegian consortium members and the national partners in Malawi and Ethiopia behind ARCS.', overHero: true, image: 'farmer-portrait', index: false, closing: 'general',
   body: `<section class="hero hero-short hero-who">${img('farmer-portrait', 'A smiling farmer in a black headscarf and striped cardigan among green trees', { eager: true })}<div class="wrap hero-copy"><h1>Who We Are</h1><p>Norwegian organisations and national partners in Malawi and Ethiopia, working together for smallholder farmers.</p></div></section>
-${groups.map((g) => `<section class="wrap group" id="${g.id}"><div class="group-row"><div data-reveal><h2>${g.title}</h2><p>${t(g.text)}</p><a class="button" href="/partners/#${g.id}">${g.button} ${arrow}</a></div><ul class="group-logos" data-reveal>${partners.filter((p) => p.group === g.id).map((p, i) => `<li style="--i:${i}"><img src="/public/images/logos/${p.logo}.webp" ${logoSize(p.logo)} alt="${t(p.name)}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>${g.id === 'consortium' ? team : ''}</section>`).join('\n')}`,
+${groups.map((g, i) => `<section class="wrap group" id="${g.id}"><div class="group-row"><div data-reveal><h2>${g.title}</h2><p>${t(g.text)}</p><a class="button" href="/partners/#${g.id}">${g.button} ${arrow}</a></div><ul class="group-logos" data-reveal>${partners.filter((p) => p.group === g.id).map((p, i) => `<li style="--i:${i}"><img src="/public/images/logos/${p.logo}.webp" ${logoSize(p.logo)} alt="${t(p.name)}" loading="lazy" decoding="async"></li>`).join('')}</ul></div></section>${i ? '' : '\n' + teams}`).join('\n')}
+${rail}`,
 })
 simple('/404.html', 'Page not found', 'Page not found', 'This page may have moved.')
 

@@ -80,7 +80,14 @@ export const groups = [
 // For a photo, add `photo: 'name'` (name.webp and name-sm.webp in public/images/photos). `linkedin` is the person's own profile;
 // without it the icon opens the ARCS page. Once these are real, remove `index: false` from this page in build.mjs so search engines list it.
 const sampleBio = 'This is a sample biography. Use two or three sentences to introduce this person: what they do in the consortium, the experience they bring, and what they are working on in Malawi and Ethiopia.'
-export const members = ['NORCAP', 'NORCAP', 'CMI', 'NORCE', 'Development Fund of Norway'].map((organisation) => ({ name: 'Name Surname', title: 'Job title', organisation, bio: sampleBio }))
+const sample = (count) => Array.from({ length: count }, () => ({ name: 'Name Surname', title: 'Job title', organisation: 'Organisation', bio: sampleBio }))
+export const team = [
+  { title: 'Steering committee', members: sample(2) },
+  { title: 'Global team', members: sample(3) },
+  { title: 'Malawi team', members: sample(3) },
+  { title: 'Ethiopia team', members: sample(3) },
+  { title: 'Researchers', members: sample(3) },
+]
 
 // Filter buttons on the partners page
 export const partnerFilters = [['all', 'All'], ['malawi', 'Malawi'], ['ethiopia', 'Ethiopia'], ['consortium', 'Consortium Members']]
