@@ -1,0 +1,100 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/about-arcs{/}?",
+      "destination": "/arcs-information/",
+      "permanent": true
+    },
+    {
+      "source": "/about{/}?",
+      "destination": "/who-we-are/",
+      "permanent": true
+    },
+    {
+      "source": "/project-partners{/}?",
+      "destination": "/partners/",
+      "permanent": true
+    },
+    {
+      "source": "/cross-country-initiative{/}?",
+      "destination": "/partners/",
+      "permanent": true
+    },
+    {
+      "source": "/arcs-consortium-members{/}?",
+      "destination": "/partners/#consortium",
+      "permanent": true
+    },
+    {
+      "source": "/malawi-partners{/}?",
+      "destination": "/partners/#malawi",
+      "permanent": true
+    },
+    {
+      "source": "/ethiopia-partners{/}?",
+      "destination": "/partners/#ethiopia",
+      "permanent": true
+    },
+    {
+      "source": "/our-stories{/}?",
+      "destination": "/updates/",
+      "permanent": true
+    },
+    {
+      "source": "/blog-list{/}?",
+      "destination": "/publications/",
+      "permanent": true
+    },
+    {
+      "source": "/blog-list1{/}?",
+      "destination": "/publications/",
+      "permanent": true
+    },
+    {
+      "source": "/felix-mithi-story{/}?",
+      "destination": "/updates/mzimba-farmers-turn-forecasts-into-resilience/",
+      "permanent": true
+    },
+    {
+      "source": "/mary-mangani-story{/}?",
+      "destination": "/updates/mary-mangani-the-soil-doctor/",
+      "permanent": true
+    },
+    {
+      "source": "/christina-kamtuliro-story{/}?",
+      "destination": "/updates/black-gold-in-ntchisi/",
+      "permanent": true
+    },
+    {
+      "source": "/elina-ngwira-story{/}?",
+      "destination": "/updates/every-drop-counts-in-rumphi/",
+      "permanent": true
+    },
+    {
+      "source": "/first-african-met-society-conference{/}?",
+      "destination": "/updates/arcs-at-first-afms-conference/",
+      "permanent": true
+    },
+    {
+      "source": "/africa-climate-summit{/}?",
+      "destination": "/updates/arcs-at-africa-climate-summit-2/",
+      "permanent": true
+    },
+    {
+      "source": "/malawis-rainfall-during-el-nino{/}?",
+      "destination": "/publications/malawi-rainfall-during-el-nino/",
+      "permanent": true
+    },
+    {
+      "source": "/why-institutional-mapping-matters{/}?",
+      "destination": "/publications/why-institutional-mapping-matters/",
+      "permanent": true
+    }
+  ]
+}
