@@ -23,7 +23,10 @@ if (fill && !calm) {
 }
 
 /* everything tied to scroll position runs once per frame */
-const parallax = calm ? [] : $$('[data-parallax]'), expand = calm ? null : document.querySelector('[data-expand]'), cardEl = document.querySelector('.expand-card')
+const parallax = calm ? [] : $$('[data-parallax]'), strength = parallax.map((el) => (el.closest('.hero') ? 0.285 : 0.19)) // heroes move 50% more
+const growing = calm ? [] : $$('[data-grow]').map((el) => [el, el.parentElement]) // measured on the wrapper, which does not scale
+const expand = calm ? null : document.querySelector('[data-expand]'), cardEl = document.querySelector('.expand-card')
+const main = document.querySelector('main'), footer = document.querySelector('.site-footer')
 let lastY = scrollY, queued = false
 function frame() {
   queued = false
@@ -32,10 +35,20 @@ function frame() {
   if (Math.abs(y - lastY) > 5) { header.classList.toggle('away', y > lastY && y > 140 && !header.classList.contains('open')); lastY = y }
   const boxes = parallax.map((el) => el.getBoundingClientRect())
   const fillBox = letters.length && fill.getBoundingClientRect(), expandBox = expand?.getBoundingClientRect()
+  const growBoxes = growing.map(([, box]) => box.getBoundingClientRect())
+  const footTop = footer.getBoundingClientRect().top
   boxes.forEach((b, i) => {
     if (b.bottom < -100 || b.top > vh + 100) return
     const p = clamp((vh - b.top) / (vh + b.height)) // 0 entering, 1 leaving
-    parallax[i].style.setProperty('--shift', ((p - 0.5) * 0.19 * b.height).toFixed(1) + 'px')
+    parallax[i].style.setProperty('--shift', ((p - 0.5) * strength[i] * b.height).toFixed(1) + 'px')
+  })
+  if (!calm) { // the footer slides over the page: the page slows down, the footer's own content settles into place
+    const p = clamp((vh - footTop) / Math.min(footer.offsetHeight, vh))
+    main.style.setProperty('--under', p ? (p * 110).toFixed(1) + 'px' : '0')
+    footer.style.setProperty('--rise', ((p - 1) * 80).toFixed(1) + 'px')
+  }
+  growBoxes.forEach((b, i) => { // 20% larger by the time the logo reaches the middle of the screen
+    if (b.height && b.bottom > -100 && b.top < vh + 100) growing[i][0].style.setProperty('--grow', (1 + 0.2 * clamp((vh - (b.top + b.height / 2)) / (vh / 2))).toFixed(4))
   })
   if (fillBox) {
     const start = vh * 0.86, end = vh * 0.5 - fillBox.height * 0.5, n = Math.round(clamp((start - fillBox.top) / (start - end)) * letters.length)
@@ -44,7 +57,7 @@ function frame() {
   if (expandBox) {
     const run = expandBox.height - vh, p = -expandBox.top / run
     const card = clamp((p - 0.5) / 0.22)
-    expand.style.setProperty('--grow', clamp((p + 0.3) / 0.75).toFixed(4))
+    expand.style.setProperty('--grow', clamp((p + 0.45) / 0.9).toFixed(4))
     expand.style.setProperty('--card', card.toFixed(3))
     cardEl.classList.toggle('off', card === 0)
   }
@@ -56,7 +69,7 @@ frame()
 /* fade in on scroll, with neighbours slightly staggered */
 const count = (el) => {
   const end = +el.dataset.count, begin = performance.now()
-  const tick = (now) => { const p = clamp((now - begin) / 1800); el.textContent = Math.round(end * (1 - (1 - p) ** 3)).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick) }
+  const tick = (now) => { const p = clamp((now - begin) / 2570); el.textContent = Math.round(end * (1 - (1 - p) ** 3)).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick) }
   requestAnimationFrame(tick)
 }
 if (!calm) $$('[data-count]').forEach((el) => { el.textContent = '0' })
@@ -65,17 +78,159 @@ const seen = new IntersectionObserver((entries) => entries.forEach(({ isIntersec
   seen.unobserve(target); target.classList.add('in')
   if (!calm) $$('[data-count]', target).forEach(count)
 }), { rootMargin: '0px 0px -8% 0px' })
+const revealed = []
 $$('[data-reveal]').forEach((el) => {
   const i = [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal')).indexOf(el)
-  if (el.matches('.card, .partner, .stats > div, .contact-grid > div, .footer-grid > *')) el.style.setProperty('--delay', (i % 3) * 0.1 + 's')
-  seen.observe(el)
+  if (el.matches('.card, .post, .stats > div, .contact-grid > div, .footer-grid > *')) el.style.setProperty('--delay', (i % 3) * 0.1 + 's')
+  revealed.push(el)
 })
+const startReveals = () => revealed.forEach((el) => seen.observe(el))
 
-/* list or gallery layout, remembered between visits */
+/* list or gallery layout, remembered between visits, and search by title */
 const entries = document.querySelector('[data-entries]')
 if (entries) {
-  const buttons = $$('[data-view]')
-  const show = (view) => { entries.classList.toggle('grid', view === 'grid'); buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view)); queue() }
-  buttons.forEach((b) => b.addEventListener('click', () => { show(b.dataset.view); try { localStorage.setItem('arcs-view', b.dataset.view) } catch {} }))
+  const buttons = $$('[data-view]'), items = $$('.entry', entries)
+  const show = (view) => { entries.classList.toggle('grid', view === 'grid'); buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view)); frame() }
+  const parts = items.flatMap((el, i) => [[$$('.media', el)[0], 'image' + i], [$$('.entry-text', el)[0], 'text' + i], [$$('.go', el)[0], 'arrow' + i]])
+  const settle = () => items.forEach((el) => { seen.unobserve(el); el.style.transition = 'none'; el.classList.add('in') })
+  const name = (on) => parts.forEach(([el, n]) => { el.style.viewTransitionName = on ? n : '' })
+  let moves = 0
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return
+    try { localStorage.setItem('arcs-view', b.dataset.view) } catch {}
+    settle()
+    if (calm || !document.startViewTransition) return show(b.dataset.view)
+    const id = ++moves
+    name(true)
+    document.startViewTransition(() => show(b.dataset.view)).finished.finally(() => { if (id === moves) name(false) })
+  }))
   try { show(localStorage.getItem('arcs-view') || 'list') } catch {}
+
+  const plain = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').toLowerCase()
+  const titles = items.map((el) => plain(el.querySelector('h2').textContent)), status = document.querySelector('[data-search-status]')
+  document.querySelector('[data-search]').addEventListener('input', (e) => {
+    const words = plain(e.target.value).split(/\s+/).filter(Boolean)
+    settle()
+    items.forEach((el, i) => { el.hidden = !words.every((w) => titles[i].includes(w)) })
+    const n = items.filter((el) => !el.hidden).length
+    status.classList.toggle('sr', n > 0); status.classList.toggle('empty', !n)
+    status.textContent = !words.length ? '' : n ? n + (n === 1 ? ' result' : ' results') : 'No titles match your search.'
+    entries.style.borderColor = n ? '' : 'transparent'
+    frame()
+  })
 }
+
+/* contact page: choose a person, also reachable by address: /contact/#malawi */
+const people = document.querySelector('[data-people]')
+if (people) {
+  const tabs = $$('[role=tab]', people), panels = tabs.map((b) => document.getElementById(b.getAttribute('aria-controls')))
+  const pick = (n) => {
+    tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === n); b.tabIndex = i === n ? 0 : -1; panels[i].hidden = i !== n })
+    frame()
+  }
+  const choose = (n) => { pick(n); panels[n].classList.add('swap') }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => choose(i))
+    b.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+      if (to === undefined) return
+      e.preventDefault(); const n = (to + tabs.length) % tabs.length; choose(n); tabs[n].focus()
+    })
+  })
+  pick(Math.max(0, panels.findIndex((p) => '#' + p.id === location.hash)))
+}
+
+/* partner filters, also reachable by address: /partners/#malawi */
+const filters = $$('[data-filter]')
+if (filters.length) {
+  const rows = $$('.partner'), names = filters.map((b) => b.dataset.filter)
+  const apply = (name) => {
+    filters.forEach((b) => b.setAttribute('aria-pressed', b.dataset.filter === name))
+    rows.forEach((r) => { r.hidden = name !== 'all' && r.dataset.group !== name })
+    frame()
+  }
+  filters.forEach((b) => b.addEventListener('click', () => {
+    const name = b.dataset.filter
+    rows.forEach((r) => { r.style.transition = 'none'; r.classList.remove('in') })
+    apply(name)
+    void document.body.offsetHeight
+    rows.forEach((r) => { r.style.transition = ''; seen.unobserve(r); seen.observe(r) })
+    document.querySelector('[data-filter-status]').textContent = rows.filter((r) => !r.hidden).length + ' partners shown'
+    history.replaceState(null, '', name === 'all' ? location.pathname : '#' + name)
+  }))
+  if (names.includes(location.hash.slice(1))) apply(location.hash.slice(1))
+}
+
+/* country maps: the outline draws itself, then the districts light up in turn; hover or tap one for its name */
+$$('[data-map]').forEach((map) => {
+  const tips = $$('[data-tip]', map)
+  const show = (n) => tips.forEach((el, i) => el.classList.toggle('show', i === n))
+  $$('[data-district]', map).forEach((el, i) => {
+    el.addEventListener('pointerenter', () => show(i))
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(-1) })
+  })
+  document.addEventListener('pointerdown', (e) => { if (!map.contains(e.target.closest('[data-district]'))) show(-1) })
+  if (calm) return
+  map.classList.add('wait')
+  const start = new IntersectionObserver((hits) => {
+    if (!hits.some((h) => h.isIntersecting)) return
+    start.disconnect()
+    map.classList.replace('wait', 'play')
+  }, { threshold: 0.45 })
+  start.observe(map)
+})
+
+/* approach wheel: the segment being explained lights up; before and after, the whole wheel shows */
+const approach = document.querySelector('[data-approach]')
+if (approach) {
+  const wheel = document.querySelector('.wheel'), steps = $$('[data-step] > div', approach), segments = $$('[data-segment]', wheel), stage = document.querySelector('.approach-stage')
+  const light = () => {
+    const narrow = getComputedStyle(approach).display === 'block'
+    const line = narrow ? (stage.getBoundingClientRect().bottom + innerHeight) / 2 + 60 : innerHeight * 0.62
+    let now = -1
+    steps.forEach((s, i) => { if (s.getBoundingClientRect().top < line) now = i })
+    if (scrollY < 40 || steps.at(-1).getBoundingClientRect().bottom < (narrow ? stage.getBoundingClientRect().bottom : innerHeight * 0.3)) now = -1
+    wheel.classList.toggle('focus', now >= 0)
+    segments.forEach((g, i) => g.classList.toggle('now', i === now))
+  }
+  addEventListener('scroll', () => requestAnimationFrame(light), { passive: true }); addEventListener('resize', light); light()
+}
+
+/* LinkedIn posts */
+const postRow = document.querySelector('[data-posts]')
+if (postRow) {
+  const steps = $$('[data-post-step]')
+  const sync = () => { steps[0].disabled = postRow.scrollLeft < 4; steps[1].disabled = postRow.scrollLeft > postRow.scrollWidth - postRow.clientWidth - 4 }
+  steps.forEach((b) => b.addEventListener('click', () => postRow.scrollBy({ left: b.dataset.postStep * (postRow.firstElementChild.offsetWidth + 32), behavior: calm ? 'auto' : 'smooth' })))
+  postRow.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync()
+  $$('[data-post-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const open = b.previousElementSibling.classList.toggle('full')
+    b.setAttribute('aria-expanded', open); b.textContent = open ? 'Show less' : 'Show full post'
+  }))
+}
+
+/* page transition: cover this page, load the next one, pause, then wipe up and away */
+const page = document.documentElement, WIPE = 700, PAUSE = 500
+const idle = () => page.classList.remove('covering', 'covered', 'revealing')
+let coveredAt = 0
+try { coveredAt = +sessionStorage.getItem('arcs-wipe'); sessionStorage.removeItem('arcs-wipe') } catch {}
+if (page.classList.contains('covered')) {
+  setTimeout(() => {
+    page.classList.add('revealing'); page.classList.remove('covered')
+    setTimeout(startReveals, WIPE * 0.45)
+    setTimeout(idle, WIPE + 50)
+  }, Math.max(0, PAUSE - (Date.now() - coveredAt)))
+} else startReveals()
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a || calm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return
+  const url = new URL(a.href)
+  if (url.origin !== location.origin || url.pathname === location.pathname) return
+  e.preventDefault()
+  if (page.classList.contains('covering')) return
+  idle(); void page.offsetHeight
+  page.classList.add('covering')
+  setTimeout(() => { try { sessionStorage.setItem('arcs-wipe', Date.now()) } catch {} location.href = a.href }, WIPE)
+})
+// Coming back with the browser's back button restores the page as it was left, so clear the curtain.
+addEventListener('pageshow', (e) => { if (e.persisted) { idle(); setMenu(false); try { sessionStorage.removeItem('arcs-wipe') } catch {} } })

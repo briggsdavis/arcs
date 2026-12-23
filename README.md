@@ -14,7 +14,15 @@ Edit files in `_source/src/`, not the generated pages, then run this from `_sour
 
 `npm run preview` builds and serves the site at http://localhost:4321.
 
-- Numbers, partners, FAQs, contacts, external publications: `_source/src/data.mjs`
+- Numbers, partners, Current Operations, FAQs, contact people, external publications: `_source/src/data.mjs`
+- Malawi map: SAMPLE district names in `malawiDistricts` in `_source/src/data.mjs` and sample shapes in `_source/src/malawi-map.json`; replace both before launch
+- Ethiopia map: district names and Amharic in `woredas` in `_source/src/data.mjs`, outlines in `_source/src/ethiopia-map.json` (OCHA, CC BY-IGO; keep the credit under the map)
+- LinkedIn posts above the updates feed: `linkedinPosts` in `_source/src/data.mjs`. Copy the number and height from LinkedIn's embed code.
 - Updates: copy a file in `_source/src/content/updates/`. The file name becomes the address. `order: 1` shows first; `date` is optional.
-- Images: `_source/src/static/img/`, two files each: `name.webp` (up to 1800px wide) and `name-sm.webp` (800px)
+- Images: all in `public/images/`
+  - `photos/`: two files each, `name.webp` (up to 1800px wide) and `name-sm.webp` (800px)
+  - `logos/`: partner logos
+  - `brand/`: ARCS logo and icons
+  - `originals/`: full-size files the photos were made from. Kept on this computer only: Git ignores this folder, so back it up separately
+- Photo and green text box above the footer: `closings` and `closingPhotos` in `_source/src/data.mjs`
 - ARCS Information page: `_source/src/content/arcs-information.md`

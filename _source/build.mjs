@@ -2,7 +2,7 @@
 import { readFileSync as read, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { createHash } from 'node:crypto'
-import { site, stats, partners, partnerGroups, externalPublications, featuredPublications, featuredUpdates, faqs, contacts } from './src/data.mjs'
+import { site, stats, partners, partnerFilters, linkedinPosts, externalPublications, featuredPublications, featuredUpdates, faqs, contacts, people, operations, approach, woredas, malawiDistricts, practice, closings, closingPhotos } from './src/data.mjs'
 
 const root = import.meta.dirname, out = join(root, '..'), src = join(root, 'src')
 // Only generated folders are cleared; everything else in the repository is left alone.
@@ -19,7 +19,7 @@ const inline = (s) => t(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => `<a href="${u}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${a}</a>`)
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const dims = (name) => { // width and height from the webp header, so pages never jump while loading
-  const b = read(join(src, 'static/img', name + '.webp'))
+  const b = read(join(out, 'public/images/photos', name + '.webp'))
   return b.toString('latin1', 12, 16) === 'VP8 ' ? [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff] : [1600, 1067]
 }
 const arrow = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>'
@@ -28,7 +28,7 @@ const back = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="
 
 function img(name, alt, { sizes = '100vw', eager = false, parallax = true, cls = '' } = {}) {
   const [w, h] = dims(name), [sw] = dims(name + '-sm')
-  return `<div class="media ${cls}"${parallax ? ' data-parallax' : ''}><img src="/assets/img/${name}.webp" srcset="/assets/img/${name}-sm.webp ${sw}w, /assets/img/${name}.webp ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${t(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`
+  return `<div class="media ${cls}"${parallax ? ' data-parallax' : ''}><img src="/public/images/photos/${name}.webp" srcset="/public/images/photos/${name}-sm.webp ${sw}w, /public/images/photos/${name}.webp ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${t(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`
 }
 
 function markdown(md) {
@@ -61,116 +61,158 @@ const nav = [['Home', '/'], ['ARCS Approach', '/arcs-approach/'], ['Who We Are',
 const linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.25 0h3.83v1.54h.05c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76V21h-4v-5.23c0-1.25-.02-2.85-1.8-2.85-1.8 0-2.08 1.35-2.08 2.76V21h-4V9.75Z"/></svg>'
 const meta = (a) => `<p class="meta">${[a.date, a.category].filter(Boolean).map((x) => `<span>${t(x)}</span>`).join('')}</p>`
 const target = (a) => (a.external ? ' target="_blank" rel="noopener"' : '')
-const clip = (s, n = 120) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)).replace(/[,.;:]$/, '')) + '…'
+const go = (a) => `<span class="go">${arrow}${a?.external ? '<span class="sr">Opens in a new tab</span>' : ''}</span>`
 
-const card = (a) => `<article class="card" data-reveal><a href="${a.url}"${target(a)}>${img(a.image, a.alt, { sizes: '(min-width: 900px) 400px, 100vw' })}<h3>${t(a.title)}</h3><p class="excerpt">${t(clip(a.excerpt))}</p>${meta(a)}</a></article>`
-const entry = (a) => `<article class="entry" data-reveal><a href="${a.url}"${target(a)}>${img(a.image, a.alt, { sizes: '(min-width: 700px) 400px, 100vw' })}<div class="entry-text"><h2>${t(a.title)}</h2><p class="excerpt"><span class="full">${t(a.excerpt)}</span><span class="short">${t(clip(a.excerpt))}</span></p>${meta(a)}</div><span class="go">${a.external ? diag : arrow}</span></a></article>`
-const faqList = () => `<div class="faq">${faqs.map(([q, a]) => `<details data-reveal><summary>${t(q)}<span class="plus" aria-hidden="true"></span></summary><div><p>${a.replace(/'/g, '’')}</p></div></details>`).join('')}</div>`
+const card = (a) => `<article class="card" data-reveal><a href="${a.url}"${target(a)}>${img(a.image, a.alt, { sizes: '(min-width: 900px) 400px, 100vw' })}<h3>${t(a.title)}</h3><p class="excerpt">${t(a.excerpt)}</p><div class="card-foot">${meta(a)}${go(a)}</div></a></article>`
+const entry = (a) => `<article class="entry" data-reveal><a href="${a.url}"${target(a)}>${img(a.image, a.alt, { sizes: '(min-width: 700px) 400px, 100vw' })}<div class="entry-text"><h2>${t(a.title)}</h2><p class="excerpt">${t(a.excerpt)}</p>${meta(a)}</div>${go(a)}</a></article>`
+const faqList = () => `<div class="faq">${faqs.map(([q, a]) => `<details data-reveal><summary><span>${t(q)}</span><span class="plus" aria-hidden="true"></span></summary><div><p>${a.replace(/'/g, '’')}</p></div></details>`).join('')}</div>`
 const linkedinButton = `<a class="button" href="${site.linkedin}" target="_blank" rel="noopener">Follow ARCS on LinkedIn ${diag}</a>`
 
 const footer = `<footer class="site-footer"><div class="wrap">
 <div class="footer-grid">
-<div data-reveal><a href="/" class="footer-logo"><img src="/assets/img/arcs-logo-white.png" width="507" height="298" alt="ARCS Consortium home" loading="lazy"></a><p>Agricultural Resilience through Climate Services. Funded by the Norwegian Agency for Development Cooperation (Norad).</p></div>
+<div data-reveal><a href="/" class="footer-logo"><img src="/public/images/brand/arcs-logo-white.png" width="489" height="380" alt="ARCS Consortium home" loading="lazy"></a><p>Agricultural Resilience through Climate Services. Funded by the Norwegian Agency for Development Cooperation (Norad).</p></div>
 <nav aria-label="Footer" data-reveal><h2>Explore</h2><ul>${nav.slice(1).map(([l, u]) => `<li><a href="${u}">${l}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Information" data-reveal><h2>Information</h2><ul><li><a href="/arcs-information/">ARCS Information</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
 <div data-reveal><h2>Connect</h2><p>Renata Jagustovic<br>Consortium Manager</p><p><a class="line" href="mailto:${site.email}">${site.email}</a></p><a class="social" href="${site.linkedin}" target="_blank" rel="noopener">${linkedinIcon}<span>LinkedIn</span></a></div>
 </div><div class="footer-end"><span>© ${new Date().getFullYear()} ARCS Consortium. All rights reserved.</span><a href="#top">Back to top</a></div></div></footer>`
 
+const closingSection = (name) => {
+  const { photo, box, title, text } = closings[name], p = closingPhotos[photo]
+  const callout = `<div class="wrap"><div class="callout" data-reveal><h2>${t(title)}</h2><p>${t(text)}</p></div></div>`, above = box === 'above'
+  return `${above ? `<section class="closing-above">${callout}</section>` : ''}<section class="closing ${box}" style="--at:${p.at}${p.phone ? `;--phone:${p.phone}px` : ''}">${img(photo, p.alt, { cls: 'closing-photo' })}${above ? '' : callout}</section>`
+}
 const pages = []
-function page(path, { title, description, body, overHero = false, image = 'hero-farmer', index = true, schema = [], type = 'website' }) {
+function page(path, { title, description, body, overHero = false, image = 'hero-farmer', index = true, schema = [], type = 'website', closing }) {
   const active = (u) => (u === '/' ? path === '/' : path.startsWith(u))
-  const links = nav.map(([l, u]) => `<a href="${u}"${active(u) ? ' aria-current="page"' : ''}>${l}</a>`).join('')
+  const links = nav.map(([l, u]) => `<a href="${u}"${active(u) ? ' aria-current="page"' : ''} data-label="${l}">${l}</a>`).join('')
   const fullTitle = path === '/' ? title : `${title} | ARCS Consortium`
   const html = `<!doctype html>
 <html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t(fullTitle)}</title><meta name="description" content="${t(description)}">
 ${index ? `<link rel="canonical" href="${site.url}${path}">` : '<meta name="robots" content="noindex">'}
-<meta property="og:site_name" content="ARCS Consortium"><meta property="og:type" content="${type}"><meta property="og:title" content="${t(fullTitle)}"><meta property="og:description" content="${t(description)}"><meta property="og:url" content="${site.url}${path}"><meta property="og:image" content="${site.url}/assets/img/${image}.webp"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/img/icon-64.png" type="image/png"><link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<meta property="og:site_name" content="ARCS Consortium"><meta property="og:type" content="${type}"><meta property="og:title" content="${t(fullTitle)}"><meta property="og:description" content="${t(description)}"><meta property="og:url" content="${site.url}${path}"><meta property="og:image" content="${site.url}/public/images/photos/${image}.webp"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/public/images/brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/public/images/brand/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add('js')</script><link rel="stylesheet" href="/assets/site.css?v=${v}"><script src="/assets/site.js?v=${v}" defer></script>
+<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('arcs-wipe')){d.classList.add('covered');setTimeout(function(){d.classList.remove('covered')},5000)}}catch(e){}})(document.documentElement)</script><link rel="stylesheet" href="/assets/site.css?v=${v}"><script src="/assets/site.js?v=${v}" defer></script>
 ${schema.map((s) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...s }).replace(/</g, '\\u003c')}</script>`).join('')}
-</head><body><a class="skip" href="#main">Skip to content</a>
+</head><body><div class="curtain" aria-hidden="true"><div class="curtain-mark"><img src="/public/images/brand/arcs-mark.png" width="600" height="600" alt=""></div></div><a class="skip" href="#main">Skip to content</a>
 <header class="site-header${overHero ? ' over-hero top' : ''}"><div class="wrap">
-<a href="/" class="logo"><img class="on-light" src="/assets/img/arcs-logo-black.png" width="507" height="298" alt="ARCS Consortium home"><img class="on-dark" src="/assets/img/arcs-logo-white.png" width="507" height="298" alt="" aria-hidden="true"></a>
-<nav class="main-nav" id="main-nav" aria-label="Main">${links}<a class="button" href="/contact/"${active('/contact/') ? ' aria-current="page"' : ''}>Contact</a></nav>
+<a href="/" class="logo"><img class="on-light" src="/public/images/brand/arcs-logo-black.png" width="489" height="380" alt="ARCS Consortium home"><img class="on-dark" src="/public/images/brand/arcs-logo-white.png" width="489" height="380" alt="" aria-hidden="true"></a>
+<nav class="main-nav" id="main-nav" aria-label="Main">${links}<a class="button" href="/contact/"${active('/contact/') ? ' aria-current="page"' : ''} data-label="Contact">Contact</a></nav>
 <button class="menu" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span></button>
 </div></header>
-<main id="main">${body}</main>${footer}</body></html>`
+<main id="main">${body}${closingSection(closing)}</main>${footer}</body></html>`
   const file = path.endsWith('.html') ? path : path + 'index.html'
   mkdirSync(dirname(join(out, file)), { recursive: true })
   writeFileSync(join(out, file), html)
   if (index) pages.push(path)
 }
 
-const org = { '@type': 'Organization', name: 'ARCS Consortium', alternateName: ['ARCS', 'Agricultural Resilience through Climate Services'], url: site.url, logo: `${site.url}/assets/img/arcs-logo-black.png`, email: site.email, sameAs: [site.linkedin.replace('posts/', '')], areaServed: ['Malawi', 'Ethiopia'], funder: { '@type': 'Organization', name: 'Norwegian Agency for Development Cooperation (Norad)' }, member: partners.filter((p) => p.group === 'consortium').map((p) => ({ '@type': 'Organization', name: p.name, url: p.url })) }
+const org = { '@type': 'Organization', name: 'ARCS Consortium', alternateName: ['ARCS', 'Agricultural Resilience through Climate Services'], url: site.url, logo: `${site.url}/public/images/brand/arcs-logo-black.png`, email: site.email, sameAs: [site.linkedin.replace('posts/', '')], areaServed: ['Malawi', 'Ethiopia'], funder: { '@type': 'Organization', name: 'Norwegian Agency for Development Cooperation (Norad)' }, member: partners.filter((p) => p.group === 'consortium').map((p) => ({ '@type': 'Organization', name: p.name, url: p.url })) }
 const faqSchema = { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
 
 /* ---------- home ---------- */
-const logoRow = (hidden) => `<ul${hidden ? ' aria-hidden="true"' : ''}>${partners.map((p) => `<li><img src="/assets/logos/${p.logo}.webp" alt="${hidden ? '' : t(p.name)}" decoding="async"></li>`).join('')}</ul>`
+const maps = {
+  malawi: { ...JSON.parse(read(join(src, 'malawi-map.json'), 'utf8')), list: malawiDistricts, label: 'Map of Malawi marking the areas where ARCS works: Rumphi, Mzimba, Ntchisi and Machinga',
+    places: [['Rumphi', 518, 176], ['Mzimba', 518, 260], ['Ntchisi', 236, 432], ['Machinga', 668, 564]] },
+  ethiopia: { ...JSON.parse(read(join(src, 'ethiopia-map.json'), 'utf8')), list: woredas, lang: 'am', label: `Map of Ethiopia highlighting the ${woredas.length} districts where ARCS works, in Tigray, Amhara, Oromia and South Ethiopia`,
+    places: [['Tigray', 424, 66], ['Amhara', 440, 160], ['Amhara', 470, 334], ['Oromia', 440, 408], ['South Ethiopia', 338, 533]] },
+}
+const below = (m, text) => `<span${m.lang ? ` lang="${m.lang}"` : ''}>${t(text)}</span>`
+const countryMap = (m) => `<div class="map" data-map><svg viewBox="0 0 ${m.width} ${m.height}" role="img" aria-label="${m.label}"><path class="land" d="${m.outline}"/><path class="border" pathLength="1" d="${m.outline}"/>${m.list.map(([n], i) => `<path class="district" data-district="${i}" style="--i:${i}" d="${m.districts[n].d}"/>`).join('')}${m.places.map(([l, x, y]) => `<text x="${x}" y="${y}">${l}</text>`).join('')}</svg>${m.list.map(([n, second], i) => `<p class="tip" data-tip="${i}" aria-hidden="true" style="left:${(m.districts[n].x / m.width * 100).toFixed(2)}%;top:${(m.districts[n].y / m.height * 100).toFixed(2)}%">${t(n)}${below(m, second)}</p>`).join('')}</div>`
+const nameRow = (m, hidden) => `<ul${hidden ? ' aria-hidden="true"' : ''}>${m.list.map(([n, second]) => `<li><span>${t(n)}</span>${below(m, second)}</li>`).join('')}</ul>`
+const nameBelt = (m) => `<div class="belt names"><div class="track">${nameRow(m, false)}${nameRow(m, true)}</div></div>`
+const logoRow = (hidden) => `<ul${hidden ? ' aria-hidden="true"' : ''}>${partners.map((p) => `<li><img src="/public/images/logos/${p.logo}.webp" alt="${hidden ? '' : t(p.name)}" decoding="async"></li>`).join('')}</ul>`
 const statement = "ARCS is a consortium of Norwegian humanitarian, development and research organisations working with national partners in Malawi and Ethiopia. Together we turn climate data into forecasts and advice that smallholder farmers can trust, so they can decide what to plant, when to plant it and how to protect their harvest."
+
 page('/', {
+  closing: 'home',
   title: 'ARCS Consortium | Climate services for smallholder farmers in Malawi and Ethiopia',
   description: 'ARCS co-produces climate information services with national partners so smallholder farmers in Malawi and Ethiopia can make informed decisions and build resilience.',
   overHero: true, schema: [org, { '@type': 'WebSite', name: 'ARCS Consortium', url: site.url }, faqSchema],
   body: `
 <section class="hero">${img('hero-farmer', 'A smiling farmer kneeling in a green field with freshly harvested sweet potatoes', { eager: true })}<div class="wrap hero-copy"><h1>Climate services that help smallholder farmers prepare for what’s ahead</h1><p>Agricultural Resilience through Climate Services in Malawi and Ethiopia.</p><div class="actions"><a class="button" href="/arcs-approach/">See our approach ${arrow}</a><a class="text-link" href="/partners/">Meet the partners</a></div></div></section>
-<section class="marquee" aria-label="ARCS partners" data-reveal><div class="track">${logoRow(false)}${logoRow(true)}</div></section>
+<section class="marquee" aria-labelledby="partners-title" data-reveal><h2 id="partners-title">Our Partners</h2><div class="belt"><div class="track">${logoRow(false)}${logoRow(true)}</div></div></section>
 <section class="statement wrap"><p data-fill>${t(statement)}</p></section>
 <section class="stats wrap" aria-label="ARCS in numbers">${stats.map((s) => `<div data-reveal><p class="number"><span data-count="${s.value}">${s.value.toLocaleString('en-US')}</span>${s.suffix}</p><p>${t(s.label)}</p></div>`).join('')}</section>
 <section class="expand" data-expand><div class="expand-stage"><div class="expand-image">${img('approach-farmer', 'A farmer holding a ripe maize cob in a dry maize field', { cls: 'fill' })}</div><div class="wrap"><div class="expand-card"><h2>From forecast to field</h2><p>ARCS covers the full climate services value chain. We work with national meteorological services on better forecasts, turn them into local advice with ministries and extension officers, and support farmers to act on it.</p><a class="button" href="/arcs-approach/">Explore the ARCS Approach ${arrow}</a></div></div></div></section>
+<section class="operations wrap"><h2 data-reveal>Current Operations</h2><div class="countries">${operations.map((o) => `<div class="country" data-reveal>${countryMap(maps[o.map])}${nameBelt(maps[o.map])}<h3>${o.name}</h3><p>${t(o.text)}</p>${o.credit ? `<p class="credit">${o.credit}</p>` : ''}</div>`).join('')}</div></section>
 <section class="featured wrap"><div class="section-head" data-reveal><h2>Publications and research</h2><a class="text-link" href="/publications/">View all publications</a></div>
-<div class="pub-rows">${publications.filter((p) => featuredPublications.includes(p.order)).map((p) => `<article data-reveal><a href="${p.url}"${target(p)}><h3>${t(p.title)}</h3><p class="excerpt">${t(p.excerpt)}</p>${meta(p)}<span class="go">${p.external ? diag : arrow}</span></a></article>`).join('')}</div>
+<div class="pub-rows">${publications.filter((p) => featuredPublications.includes(p.order)).map((p) => `<article data-reveal><a href="${p.url}"${target(p)}>${img(p.image, p.alt, { sizes: '200px' })}<h3>${t(p.title)}</h3><p class="excerpt">${t(p.excerpt)}</p>${meta(p)}${go(p)}</a></article>`).join('')}</div>
 <div class="section-head second" data-reveal><h2>Updates</h2><a class="text-link" href="/updates/">View all updates</a></div>
 <div class="cards">${updates.filter((u) => featuredUpdates.includes(u.order)).map(card).join('')}</div></section>
-<section class="faq-section"><div class="wrap split"><div data-reveal><h2>Frequently asked questions</h2><p>Can’t find your answer?</p><a class="text-link" href="/contact/">Contact the consortium</a></div>${faqList()}</div></section>`,
+<section class="faq-section"><div class="wrap split"><div data-reveal><h2>Frequently asked questions</h2><p>Can’t find your answer?</p><a class="text-link" href="/contact/">Contact the consortium</a>${img('weather-berries', 'A hand pointing to a cluster of red berries on a wild plant', { sizes: '(min-width: 960px) 420px, 100vw', cls: 'faq-photo' })}</div>${faqList()}</div></section>`,
 })
 
 /* ---------- partners ---------- */
 page('/partners/', {
+  closing: 'partners',
   title: 'Partners', description: 'Meet the 18 government, NGO, research and private partners of the ARCS Consortium in Norway, Malawi and Ethiopia.', overHero: true, image: 'partners-hero',
-  body: `<section class="hero hero-short">${img('partners-hero', 'A farmer holding a goat outside a wooden enclosure', { eager: true })}<div class="wrap hero-copy"><h1>Our partners</h1><p>${partners.length} organisations working together across Norway, Malawi and Ethiopia.</p></div></section>
-${partnerGroups.map((g) => `<section class="wrap partner-group" id="${g.id}"><div class="group-head" data-reveal><h2>${g.title}</h2><p>${t(g.intro)}</p></div><div class="partner-grid">${partners.filter((p) => p.group === g.id).map((p) => `<article class="partner" data-reveal><div class="partner-logo"><img src="/assets/logos/${p.logo}.webp" alt="${t(p.name)} logo" loading="lazy" decoding="async"></div><h3>${t(p.name)}</h3><p>${t(p.text)}</p><dl><div><dt>Country</dt><dd>${p.country}</dd></div><div><dt>Type</dt><dd>${p.type}</dd></div></dl>${p.url ? `<a class="text-link" href="${p.url}" target="_blank" rel="noopener">Visit website<span class="sr"> of ${t(p.name)}</span></a>` : ''}</article>`).join('')}</div></section>`).join('')}`,
+  body: `<section class="hero hero-short">${img('partners-hero', 'A farmer holding a goat outside a wooden enclosure', { eager: true })}<div class="wrap hero-copy"><h1>Our Partners</h1></div></section>
+<section class="wrap partners"><div class="filters" role="group" aria-label="Filter partners" data-reveal>${partnerFilters.map(([id, label]) => `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${label}</button>`).join('')}<a class="button" href="/contact/">Become a partner</a></div><p class="sr" role="status" data-filter-status></p>
+<div class="partner-list">${partners.map((p) => `<article class="partner" data-group="${p.group}" data-reveal><div class="partner-logo"><img data-grow src="/public/images/logos/${p.logo}.webp" alt="${t(p.name)} logo" loading="lazy" decoding="async"></div><div><h2>${t(p.name)}</h2><p>${t(p.text)}</p><dl><div><dt>Country</dt><dd>${p.country}</dd></div><div><dt>Type</dt><dd>${p.type}</dd></div></dl>${p.url ? `<a class="text-link" href="${p.url}" target="_blank" rel="noopener">Visit website<span class="sr"> of ${t(p.name)}</span></a>` : ''}</div></article>`).join('')}</div><div class="join" data-reveal><div><h2>Become a partner</h2><p>Work with us to bring reliable climate information to smallholder farmers in Malawi and Ethiopia.</p></div><a class="button" href="/contact/">Become a partner ${arrow}</a></div></section>`,
 })
 
 /* ---------- updates and publications ---------- */
 const toggle = `<div class="toggle" role="group" aria-label="Choose layout"><button type="button" data-view="list" aria-pressed="true"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>List</button><button type="button" data-view="grid" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Gallery</button></div>`
-const listing = (path, title, intro, description, items) => page(path, {
-  title, description, image: items[0].image,
-  body: `<section class="wrap listing"><div class="section-head" data-reveal><div><h1>${title}</h1><p>${t(intro)}</p></div>${linkedinButton}</div>${toggle}<div class="entries" data-entries>${items.map(entry).join('')}</div></section>`,
+const search = (what) => `<div class="search"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11ZM13 13l4 4"/></svg><input type="search" data-search aria-label="Search ${what} by title" placeholder="Search by title" autocomplete="off"></div>`
+const posts = `<section class="posts" aria-labelledby="posts-title"><div class="section-head" data-reveal><h2 id="posts-title">Latest on LinkedIn</h2><div class="post-nav"><button type="button" class="go" data-post-step="-1" aria-label="Previous posts">${back}</button><button type="button" class="go" data-post-step="1" aria-label="More posts">${arrow}</button></div></div>
+<div class="post-row" data-posts tabindex="0" role="group" aria-label="LinkedIn posts">${linkedinPosts.map((p, i) => `<div class="post" data-reveal><div class="post-frame" id="post-${i + 1}" style="--full:${p.height}px"><iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:${p.id}" title="LinkedIn post: ${t(p.title)}" loading="lazy" allowfullscreen></iframe></div><button type="button" class="text-link" data-post-toggle aria-expanded="false" aria-controls="post-${i + 1}">Show full post</button></div>`).join('')}</div></section><h2 class="feed-title" data-reveal>News and stories</h2>`
+const listing = (path, title, intro, description, items, above = '') => page(path, {
+  title, description, image: items[0].image, closing: path.slice(1, -1),
+  body: `<section class="wrap listing"><div class="section-head" data-reveal><div><h1>${title}</h1><p>${t(intro)}</p></div>${linkedinButton}</div>${above}<div class="toolbar">${search(path === '/updates/' ? 'updates' : 'publications')}${toggle}</div><div class="entries" data-entries>${items.map(entry).join('')}</div><p class="none" role="status" data-search-status></p></section>`,
 })
-listing('/updates/', 'Updates', 'News, events and farmer stories from across the consortium.', 'News, events and farmer stories from the ARCS Consortium in Malawi and Ethiopia.', updates)
+listing('/updates/', 'Updates', 'News, events and farmer stories from across the consortium.', 'News, events and farmer stories from the ARCS Consortium in Malawi and Ethiopia.', updates, posts)
 listing('/publications/', 'Publications and Research', 'Reports, journal articles and research commentary from ARCS.', 'Reports, journal articles and research commentary on climate services in Malawi and Ethiopia from ARCS researchers.', publications)
 
 for (const a of [...updates, ...publications.filter((p) => !p.external)]) {
   const isPub = a.kind === 'publications', pool = [...(isPub ? publications : updates), ...(isPub ? updates : publications)]
   const i = pool.indexOf(a), more = [...pool.slice(i + 1), ...pool.slice(0, i)].slice(0, 3)
   page(a.url, {
-    title: a.title, description: a.excerpt, image: a.image, type: 'article',
-    schema: [{ '@type': 'Article', headline: a.title, description: a.excerpt, image: `${site.url}/assets/img/${a.image}.webp`, author: a.authors ? a.authors.replace(', NORCE', '').split(', ').map((name) => ({ '@type': 'Person', name })) : { '@type': 'Organization', name: 'ARCS Consortium' }, publisher: { '@type': 'Organization', name: 'ARCS Consortium' }, mainEntityOfPage: site.url + a.url }],
+    title: a.title, description: a.excerpt, image: a.image, type: 'article', closing: a.kind,
+    schema: [{ '@type': 'Article', headline: a.title, description: a.excerpt, image: `${site.url}/public/images/photos/${a.image}.webp`, author: a.authors ? a.authors.replace(', NORCE', '').split(', ').map((name) => ({ '@type': 'Person', name })) : { '@type': 'Organization', name: 'ARCS Consortium' }, publisher: { '@type': 'Organization', name: 'ARCS Consortium' }, mainEntityOfPage: site.url + a.url }],
     body: `<article class="wrap article"><a class="back" href="/${a.kind}/">${back} All ${isPub ? 'publications' : 'updates'}</a><div data-reveal>${img(a.image, a.alt, { eager: true, sizes: '(min-width: 1300px) 1240px, 100vw', cls: 'article-image' })}</div><header data-reveal><h1>${t(a.title)}</h1>${meta(a)}${a.authors ? `<p class="authors">By ${t(a.authors)}</p>` : ''}</header><div class="prose">${markdown(a.body)}</div></article>
 <section class="more"><div class="wrap"><div class="section-head" data-reveal><h2>More from ARCS</h2><a class="text-link" href="/${a.kind}/">View all ${isPub ? 'publications' : 'updates'}</a></div><div class="cards">${more.map(card).join('')}</div></div></section>`,
   })
 }
 
+/* ---------- approach: the wheel, redrawn from the ARCS diagram, explained one segment at a time ---------- */
+const wheel = () => {
+  const cx = 893, cy = 612, R = 495, gap = 10 // same measurements as the original diagram
+  const pt = (deg, r, x = cx, y = cy) => { const a = (deg - 90) * Math.PI / 180; return `${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}` }
+  const slice = (i) => { // the tip is pulled in and the ends trimmed, leaving an even gap between segments
+    const a = i * 72, off = Math.asin(gap / R) * 180 / Math.PI
+    return `M${pt(a + 36, gap / Math.sin(Math.PI / 5))}L${pt(a + off, R)}A${R} ${R} 0 0 1 ${pt(a + 72 - off, R)}Z`
+  }
+  const arrows = [['M1079 98C1230 98 1345 190 1369 331', 'M1315 279 1369 331 1386 258'], ['M1414 549C1480 680 1460 810 1338 912', 'M1360 842 1338 912 1411 895'], ['M1110 1091C1010 1205 850 1210 739 1128', 'M814 1128 739 1128 779 1192'], ['M466 941C340 860 295 720 354 587', 'M299 638 354 587 369 660'], ['M431 324C465 175 570 100 726 97', 'M658 63 726 97 663 136']]
+  const logos = [[['cmi', 1450, 169, 220, 79]], [['norce', 1500, 526, 240, 67], ['norcap', 1512, 728, 216, 169]], [['df-tagline', 772, 1238, 270, 122]], [['cmi', 60, 846, 220, 79]], [['norcap', 190, 100, 216, 169]]]
+  return `<svg class="wheel" viewBox="50 40 1700 1330" role="img" aria-label="The ARCS wheel: ${approach.map((s) => s.title).join(', ')}">${approach.map((s, i) => `<g class="segment" data-segment="${i}"><path class="slice" d="${slice(i)}"/><text x="${s.at[0]}" y="${s.at[1] - (s.lines.length - 1) * 24.5 + 12}">${s.lines.map((l, k) => `<tspan x="${s.at[0]}"${k ? ' dy="49"' : ''}>${l}</tspan>`).join('')}</text><g class="arrow"><path pathLength="1" d="${arrows[i][0]}"/><path class="tip" d="${arrows[i][1]}"/></g>${logos[i].map(([n, x, y, w, h]) => `<image href="/public/images/logos/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</g>`).join('')}</svg>`
+}
+const names = { cmi: 'Chr. Michelsen Institute (CMI)', norce: 'NORCE', norcap: 'NORCAP, part of Norwegian Refugee Council', 'df-tagline': 'The Development Fund' }
+page('/arcs-approach/', {
+  title: 'ARCS Approach', description: 'How ARCS works: understanding the context, co-producing climate information services, delivery to farmers, impact evaluation and long-term capacity building.', schema: [org],
+  body: `<section class="wrap approach-head" data-reveal><h1>ARCS Approach</h1><p>ARCS addresses the full climate services value chain through five connected areas of work, each guided by consortium partners.</p></section>
+<section class="wrap approach" data-approach><div class="approach-stage"><div class="wheel-box" data-reveal>${wheel()}</div></div><div class="approach-steps">${approach.map((s, i) => `<article data-step="${i}"><div data-reveal><h2>${t(s.title)}</h2>${s.text.map((p) => `<p>${t(p)}</p>`).join('')}<div class="step-logos">${s.by.map((n) => `<img src="/public/images/logos/${n}.webp" alt="${names[n]}" loading="lazy">`).join('')}</div></div></article>`).join('')}</div></section>`, closing: 'approach',
+})
+
 /* ---------- contact, information, faq ---------- */
 page('/contact/', {
-  title: 'Contact', description: 'Contact the ARCS Consortium. Email Consortium Manager Renata Jagustovic or connect with ARCS on LinkedIn.', schema: [{ '@type': 'ContactPage', name: 'Contact ARCS', mainEntity: org }],
-  body: `<section class="wrap contact"><div class="contact-main"><div data-reveal><h1>Contact</h1><p>For questions about ARCS, partnerships or media, please reach out to the Consortium Manager.</p></div>
-<dl data-reveal><div><dt>Name</dt><dd>Renata Jagustovic</dd></div><div><dt>Role</dt><dd>Consortium Manager, ARCS, NORCAP</dd></div><div><dt>Email</dt><dd><a class="line" href="mailto:${site.email}">${site.email}</a></dd></div><div><dt>LinkedIn</dt><dd><a class="line" href="${site.linkedin}" target="_blank" rel="noopener">ARCS Consortium</a></dd></div><div><dt>Countries</dt><dd>Malawi and Ethiopia</dd></div></dl>
-<div data-reveal><a class="button" href="mailto:${site.email}">Send an email ${arrow}</a></div></div>
-<div data-reveal>${img('renata', 'Renata Jagustovic, ARCS Consortium Manager', { eager: true, sizes: '(min-width: 900px) 480px, 100vw', cls: 'portrait-image' })}</div></section>
+  closing: 'contact',
+  title: 'Contact', description: 'Contact the ARCS Consortium. Reach the Consortium Manager or the Malawi and Ethiopia contacts by email.', schema: [{ '@type': 'ContactPage', name: 'Contact ARCS', mainEntity: org }],
+  body: `<section class="wrap contact"><div class="contact-main"><div data-reveal><h1>Contact</h1><p>Choose who you would like to reach.</p></div><div class="people" role="tablist" aria-label="Choose a contact" data-people data-reveal>${people.map((p, i) => `<button type="button" role="tab" id="tab-${p.id}" aria-controls="${p.id}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><strong>${p.name}</strong><span>${p.tab}</span></button>`).join('')}</div>
+<div data-reveal>${people.map((p) => `<div class="person" id="${p.id}" role="tabpanel" aria-labelledby="tab-${p.id}"><dl><div><dt>Name</dt><dd>${p.name}</dd></div><div><dt>Role</dt><dd>${p.role}</dd></div><div><dt>Email</dt><dd><a class="line" href="mailto:${p.email}">${p.email}</a></dd></div><div><dt>LinkedIn</dt><dd><a class="line" href="${site.linkedin}" target="_blank" rel="noopener">ARCS Consortium</a></dd></div><div><dt>${p.countries.includes(' and ') ? 'Countries' : 'Country'}</dt><dd>${p.countries}</dd></div></dl></div>`).join('')}</div></div>
+<div class="contact-photo" data-reveal>${img('farmer-with-phone-portrait', 'A smiling farmer using a mobile phone beside banana trees', { eager: true, sizes: '(min-width: 900px) 600px, 100vw' })}</div></section>
 <section class="wrap research-contacts"><h2 data-reveal>Research contacts</h2><div class="contact-grid">${contacts.map((c) => `<div data-reveal><h3>${c.name}</h3><p>${c.role}</p><a class="line" href="mailto:${c.email}">${c.email}</a></div>`).join('')}</div></section>`,
 })
 const info = read(join(src, 'content/arcs-information.md'), 'utf8')
 page('/arcs-information/', {
+  closing: 'information',
   title: 'ARCS Information', description: 'Everything about the ARCS Consortium: what it is, who funds and leads it, where it works in Malawi and Ethiopia, its research, delivery, partners and people.', schema: [org],
-  body: `<section class="wrap information"><header data-reveal><h1>ARCS Information</h1><p>A full overview of the consortium, its work and its partners.</p></header><div class="info-grid"><nav aria-label="On this page"><ul>${[...info.matchAll(/^## (.+)$/gm)].map((m) => `<li><a href="#${slugify(m[1])}">${t(m[1])}</a></li>`).join('')}</ul></nav><div class="prose">${markdown(info)}</div></div></section>`,
+  body: `<section class="wrap information"><header data-reveal><h1>ARCS Information</h1><p>A full overview of the consortium, its work and its partners.</p></header><div class="practice"><h2 data-reveal>What this looks like in practice</h2><div class="practice-row">${practice.map((p) => `<div data-reveal>${img(p.image, p.alt, { sizes: '(min-width: 900px) 400px, 100vw' })}<h3>${p.title}</h3><p>${t(p.text)}</p></div>`).join('')}</div></div><div class="info-grid"><nav aria-label="On this page"><ul>${[...info.matchAll(/^## (.+)$/gm)].map((m) => `<li><a href="#${slugify(m[1])}">${t(m[1])}</a></li>`).join('')}</ul></nav><div class="prose">${markdown(info)}</div></div></section>`,
 })
-page('/faq/', { title: 'FAQ', description: 'Answers to common questions about the ARCS Consortium, its funding, partners, countries and climate information services.', schema: [faqSchema], body: `<section class="wrap split faq-page"><div data-reveal><h1>Frequently asked questions</h1><p>Can’t find your answer?</p><a class="text-link" href="/contact/">Contact the consortium</a></div>${faqList()}</section>` })
+page('/faq/', { closing: 'faq', title: 'FAQ', description: 'Answers to common questions about the ARCS Consortium, its funding, partners, countries and climate information services.', schema: [faqSchema], body: `<section class="wrap split faq-page"><div data-reveal><h1>Frequently asked questions</h1><p>Can’t find your answer?</p><a class="text-link" href="/contact/">Contact the consortium</a></div>${faqList()}</section>` })
 
-const simple = (path, title, heading, text) => page(path, { title, description: text, index: false, body: `<section class="wrap soon"><div data-reveal><h1>${heading}</h1><p>${text}</p><div class="actions"><a class="button" href="/">Back to home ${arrow}</a><a class="text-link" href="/arcs-information/">Read about ARCS</a></div></div></section>` })
-simple('/arcs-approach/', 'ARCS Approach', 'ARCS Approach', 'Coming soon.')
+const simple = (path, title, heading, text) => page(path, { title, description: text, index: false, closing: 'general', body: `<section class="wrap soon"><div data-reveal><h1>${heading}</h1><p>${text}</p><div class="actions"><a class="button" href="/">Back to home ${arrow}</a><a class="text-link" href="/arcs-information/">Read about ARCS</a></div></div></section>` })
 simple('/who-we-are/', 'Who We Are', 'Who We Are', 'Coming soon.')
 simple('/404.html', 'Page not found', 'Page not found', 'This page may have moved.')
 

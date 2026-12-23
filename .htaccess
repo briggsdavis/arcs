@@ -5,7 +5,7 @@ Options -Indexes
 RewriteEngine On
 
 # Keep source files and Git data private
-RewriteRule ^(_source|\.git)(/|$) - [F,L]
+RewriteRule ^(_source|\.git|public/images/originals)(/|$) - [F,L]
 RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
 
 RewriteCond %{HTTPS} !=on
