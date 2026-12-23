@@ -81,7 +81,7 @@ const seen = new IntersectionObserver((entries) => entries.forEach(({ isIntersec
 const revealed = []
 $$('[data-reveal]').forEach((el) => {
   const i = [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal')).indexOf(el)
-  if (el.matches('.card, .post, .stats > div, .contact-grid > div, .footer-grid > *')) el.style.setProperty('--delay', (i % 3) * 0.1 + 's')
+  if (el.matches('.card, .post, .stats > div, .contact-grid > div, .footer-grid > *, .member')) el.style.setProperty('--delay', (i % 3) * 0.1 + 's')
   revealed.push(el)
 })
 const startReveals = () => revealed.forEach((el) => seen.observe(el))
@@ -138,6 +138,19 @@ if (people) {
     })
   })
   pick(Math.max(0, panels.findIndex((p) => '#' + p.id === location.hash)))
+}
+
+/* who we are: one biography open at a time */
+const team = document.querySelector('[data-team]')
+if (team) {
+  const more = $$('.member-more', team)
+  more.forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true'
+    more.forEach((m) => {
+      const on = m === b && open
+      m.setAttribute('aria-expanded', on); document.getElementById(m.getAttribute('aria-controls')).classList.toggle('open', on)
+    })
+  }))
 }
 
 /* partner filters, also reachable by address: /partners/#malawi */

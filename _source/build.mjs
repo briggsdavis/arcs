@@ -2,7 +2,7 @@
 import { readFileSync as read, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { createHash } from 'node:crypto'
-import { site, stats, partners, partnerFilters, linkedinPosts, externalPublications, featuredPublications, featuredUpdates, faqs, contacts, people, operations, approach, woredas, malawiDistricts, practice, closings, closingPhotos } from './src/data.mjs'
+import { site, stats, partners, partnerFilters, linkedinPosts, externalPublications, featuredPublications, featuredUpdates, faqs, contacts, people, operations, approach, woredas, malawiDistricts, practice, groups, members, closings, closingPhotos } from './src/data.mjs'
 
 const root = import.meta.dirname, out = join(root, '..'), src = join(root, 'src')
 // Only generated folders are cleared; everything else in the repository is left alone.
@@ -213,7 +213,20 @@ page('/arcs-information/', {
 page('/faq/', { closing: 'faq', title: 'FAQ', description: 'Answers to common questions about the ARCS Consortium, its funding, partners, countries and climate information services.', schema: [faqSchema], body: `<section class="wrap split faq-page"><div data-reveal><h1>Frequently asked questions</h1><p>Can’t find your answer?</p><a class="text-link" href="/contact/">Contact the consortium</a></div>${faqList()}</section>` })
 
 const simple = (path, title, heading, text) => page(path, { title, description: text, index: false, closing: 'general', body: `<section class="wrap soon"><div data-reveal><h1>${heading}</h1><p>${text}</p><div class="actions"><a class="button" href="/">Back to home ${arrow}</a><a class="text-link" href="/arcs-information/">Read about ARCS</a></div></div></section>` })
-simple('/who-we-are/', 'Who We Are', 'Who We Are', 'Coming soon.')
+
+/* ---------- who we are ---------- */
+const logoSize = (logo) => { // logos cover a similar area whatever their shape
+  const b = read(join(out, 'public/images/logos', logo + '.webp')), kind = b.toString('latin1', 12, 16)
+  const [w, h] = kind === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : kind === 'VP8L' ? [(b.readUInt32LE(21) & 0x3fff) + 1, ((b.readUInt32LE(21) >> 14) & 0x3fff) + 1] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]
+  return `width="${w}" height="${h}" style="--w:${Math.round(Math.sqrt(9200 * w / h))}px"`
+}
+const portrait = (m) => (m.photo ? img(m.photo, m.name, { sizes: '(min-width: 960px) 240px, 50vw', parallax: false }) : `<div class="media"><svg class="blank" viewBox="0 0 80 100" role="img" aria-label="Photo to come"><circle cx="40" cy="42" r="15"/><path d="M10 100c0-20 12-34 30-34s30 14 30 34Z"/></svg></div>`)
+const team = `<div class="team"><h3 data-reveal>Meet the team</h3><div class="team-grid" data-team>${members.map((m, i) => `<article class="member" data-reveal>${portrait(m)}<h4>${t(m.name)}</h4><p>${t(m.title)}</p><div class="member-foot"><a class="member-link" href="${m.linkedin || site.linkedin}" target="_blank" rel="noopener">${linkedinIcon}<span class="sr">${t(m.name)} on LinkedIn, opens in a new tab</span></a><button type="button" class="member-more" aria-expanded="false" aria-controls="bio-${i + 1}"><span>Biography<span class="sr"> of ${t(m.name)}</span></span><span class="plus" aria-hidden="true"></span></button></div></article><div class="bio" id="bio-${i + 1}"><div><div class="bio-card"><h4>${t(m.name)}</h4><p>${t(m.bio)}</p></div></div></div>`).join('')}</div></div>`
+page('/who-we-are/', {
+  title: 'Who We Are', description: 'Meet the Norwegian consortium members and the national partners in Malawi and Ethiopia behind ARCS.', overHero: true, image: 'farmer-portrait', index: false, closing: 'general',
+  body: `<section class="hero hero-short hero-who">${img('farmer-portrait', 'A smiling farmer in a black headscarf and striped cardigan among green trees', { eager: true })}<div class="wrap hero-copy"><h1>Who We Are</h1><p>Norwegian organisations and national partners in Malawi and Ethiopia, working together for smallholder farmers.</p></div></section>
+${groups.map((g) => `<section class="wrap group" id="${g.id}"><div class="group-row"><div data-reveal><h2>${g.title}</h2><p>${t(g.text)}</p><a class="button" href="/partners/#${g.id}">${g.button} ${arrow}</a></div><ul class="group-logos" data-reveal>${partners.filter((p) => p.group === g.id).map((p) => `<li><img src="/public/images/logos/${p.logo}.webp" ${logoSize(p.logo)} alt="${t(p.name)}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>${g.id === 'consortium' ? team : ''}</section>`).join('\n')}`,
+})
 simple('/404.html', 'Page not found', 'Page not found', 'This page may have moved.')
 
 /* ---------- hosting files ---------- */

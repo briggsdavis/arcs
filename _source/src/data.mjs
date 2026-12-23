@@ -66,6 +66,22 @@ export const practice = [
   { title: 'Action', image: 'christina-crop', alt: 'A smiling farmer tending young vegetable plants', text: 'Farmers use that advice to decide what to plant, when to plant it and how to look after their soil.' },
 ]
 
+// Who We Are page: one section per partner group
+export const groups = [
+  { id: 'consortium', title: 'Consortium members', button: 'Meet the consortium members',
+    text: 'Four Norwegian organisations guide the work of ARCS. NORCAP leads the consortium and helps national institutions build lasting skills. CMI and NORCE bring the research, from climate science and forecasting to measuring impact. The Development Fund of Norway helps turn that knowledge into practical support that reaches farmers.' },
+  { id: 'malawi', title: 'Malawi partners', button: 'Meet the Malawi partners',
+    text: 'In Malawi, the national meteorological service and the Ministry of Agriculture work alongside farmer, environmental, academic and advisory organisations. Together they help shape forecasts around local needs and carry clear advice through extension officers and district forums to farming communities in Rumphi, Mzimba, Ntchisi and Machinga.' },
+  { id: 'ethiopia', title: 'Ethiopia partners', button: 'Meet the Ethiopia partners',
+    text: 'In Ethiopia, the national meteorology institute and the Ministry of Agriculture work with development organisations that have deep roots in rural communities. Together they connect climate information with training, tools and support for farming families in Tigray, Amhara, Oromia and Southern Ethiopia.' },
+]
+
+// SAMPLE CONTENT: placeholder people on the Who We Are page until ARCS sends the real ones.
+// For a photo, add `photo: 'name'` (name.webp and name-sm.webp in public/images/photos). `linkedin` is the person's own profile;
+// without it the icon opens the ARCS page. Once these are real, remove `index: false` from this page in build.mjs so search engines list it.
+const sampleBio = 'This is a sample biography. Use two or three sentences to introduce this person: what they do in the consortium, the experience they bring, and what they are working on in Malawi and Ethiopia.'
+export const members = ['NORCAP', 'NORCAP', 'CMI', 'NORCE', 'Development Fund of Norway'].map((organisation) => ({ name: 'Name Surname', title: 'Job title, ' + organisation, bio: sampleBio }))
+
 // Filter buttons on the partners page
 export const partnerFilters = [['all', 'All'], ['malawi', 'Malawi'], ['ethiopia', 'Ethiopia'], ['consortium', 'Consortium Members']]
 
