@@ -89,13 +89,13 @@ function page(path, { title, description, body, overHero = false, image = 'farme
   const links = nav.map(([l, u]) => `<a href="${u}"${active(u) ? ' aria-current="page"' : ''} data-label="${l}">${l}</a>`).join('')
   const fullTitle = path === '/' ? title : `${title} | ARCS Consortium`
   const html = `<!doctype html>
-<html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" id="top"${path === '/' ? ' class="intro"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t(fullTitle)}</title><meta name="description" content="${t(description)}">
 ${index ? `<link rel="canonical" href="${site.url}${path}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:site_name" content="ARCS Consortium"><meta property="og:type" content="${type}"><meta property="og:title" content="${t(fullTitle)}"><meta property="og:description" content="${t(description)}"><meta property="og:url" content="${site.url}${path}"><meta property="og:image" content="${site.url}/public/images/photos/${image}.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/public/images/brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/public/images/brand/icon-180.png?v=2">
 <link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('arcs-wipe')){d.classList.add('covered');setTimeout(function(){d.classList.remove('covered')},5000)}}catch(e){}})(document.documentElement)</script><link rel="stylesheet" href="/assets/site.css?v=${v}"><script src="/assets/site.js?v=${v}" defer></script>
+<script>(function(d){d.classList.add('js');setTimeout(function(){d.classList.add('opened')},6000);try{if(sessionStorage.getItem('arcs-wipe')){d.classList.add('covered');setTimeout(function(){d.classList.remove('covered')},5000)}}catch(e){}})(document.documentElement)</script><link rel="stylesheet" href="/assets/site.css?v=${v}"><script src="/assets/site.js?v=${v}" defer></script>
 ${schema.map((s) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...s }).replace(/</g, '\\u003c')}</script>`).join('')}
 </head><body><div class="curtain" aria-hidden="true"><div class="curtain-mark"><img src="/public/images/brand/arcs-mark.png" width="600" height="600" alt=""></div></div><a class="skip" href="#main">Skip to content</a>
 <header class="site-header${overHero ? ' over-hero top' : ''}"><div class="wrap">

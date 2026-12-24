@@ -24,6 +24,7 @@ if (fill && !calm) {
 
 /* home page photos: each step's bar fills, then the next photo fades in. No automatic change for people who prefer less motion. */
 const hero = document.querySelector('[data-hero]')
+let open = () => {}
 if (hero) {
   const slides = $$('.slide', hero), steps = $$('[data-slide]', hero), words = $$('.chain span', hero)
   let wanted = 0
@@ -45,8 +46,16 @@ if (hero) {
     b.addEventListener('click', () => { hero.classList.add('held'); show(i) })
     b.firstElementChild.addEventListener('animationend', () => show((i + 1) % slides.length))
   })
-  const ready = () => { load(1); if (!calm) hero.classList.add('run') }
-  if (document.readyState === 'complete') ready(); else addEventListener('load', ready)
+  // opening sequence (see "home page opening" in site.css); the photos start changing once it has finished
+  const root = document.documentElement, wait = (ms) => new Promise((done) => setTimeout(done, ms))
+  open = async () => {
+    await Promise.race([load(0).then(() => slides[0].querySelector('img').decode()).catch(() => {}), wait(3000)])
+    root.classList.add('opened')
+    if (!calm) await wait(2800)
+    root.classList.remove('intro')
+    load(1)
+    if (!calm) hero.classList.add('run')
+  }
 }
 
 /* everything tied to scroll position runs once per frame */
@@ -111,7 +120,7 @@ $$('[data-reveal]').forEach((el) => {
   if (el.matches('.card, .post, .stats > div, .contact-grid > div, .footer-grid > *, .member')) el.style.setProperty('--delay', (i % 3) * 0.1 + 's')
   revealed.push(el)
 })
-const startReveals = () => revealed.forEach((el) => seen.observe(el))
+const startReveals = () => { open(); revealed.forEach((el) => seen.observe(el)) }
 
 /* list or gallery layout, remembered between visits, and search by title */
 const entries = document.querySelector('[data-entries]')

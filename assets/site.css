@@ -76,7 +76,7 @@ a:hover>.icon,a:hover .go .icon{transform:translateX(3px)}
 
 /* hero */
 .hero{position:relative;height:100svh;min-height:600px;max-height:1080px;color:#fff;overflow:hidden;background:#1d2a17}
-.hero>.media{position:absolute;inset:0}
+.hero>.media{position:absolute;inset:0;background:none}
 .hero>.media img{object-position:60% 40%}
 .js .hero>.media[data-parallax] img{top:-15%;height:130%}
 .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.05) 28%,rgba(0,0,0,.1) 45%,rgba(0,0,0,.78) 100%)}
@@ -86,6 +86,7 @@ a:hover>.icon,a:hover .go .icon{transform:translateX(3px)}
 .hero>.slide{opacity:0;transition:opacity 1.2s}
 .hero>.slide.now{opacity:1}
 .hero.hero-home>.slide img{object-position:var(--at)}
+.hero-home::before{content:'';position:absolute;z-index:1;inset:auto 0 0;height:42%;background:linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,.2) 45%,transparent);pointer-events:none} /* a little extra shade behind the text */
 .hero-home .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px 64px;align-items:end}
 .chain{display:none}
 .js .chain{display:block}
@@ -114,7 +115,29 @@ a:hover>.icon,a:hover .go .icon{transform:translateX(3px)}
 .hero-list .button{flex:none}
 .hero-list>.media img{object-position:50% 30%}
 .hero-list>.media img[src*=smiling]{object-position:50% 16%} /* keeps both faces below the menu */
-@media (prefers-reduced-motion:no-preference){.hero-copy>*{animation:rise .9s var(--ease) both}.hero-copy>:nth-child(2){animation-delay:.12s}.hero-copy>:nth-child(3){animation-delay:.24s}@keyframes rise{from{opacity:0;transform:translateY(22px)}}}
+@media (prefers-reduced-motion:no-preference){.hero:not(.hero-home) .hero-copy>*{animation:rise .9s var(--ease) both}.hero-copy>:nth-child(2){animation-delay:.12s}.hero-copy>:nth-child(3){animation-delay:.24s}@keyframes rise{from{opacity:0;transform:translateY(22px)}}}
+/* home page opening: the photo first, then the menu from left to right, then the text and buttons from left to right.
+   Everything waits (paused) until site.js adds .opened, once the photo has loaded. --n is the place in the order. */
+.js.intro .slide.now{animation:photo-in 1.3s ease both}
+.js.intro .slide.now img{animation:photo-settle 2.4s var(--ease) both}
+.js.intro :is(.logo,.header-social,.menu,.hero-home h1,.hero-home .hero-copy>div:first-child>p,.actions>a,.chain>p,.chain>div){--from:20px;animation:step-in .9s var(--ease) both;animation-delay:calc(.6s + var(--n)*.085s)}
+.js.intro .site-header :is(.logo,.header-social,.menu){--from:-14px}
+.intro .logo{--n:0}.intro .header-social{--n:1}.intro .menu{--n:2}
+.intro .hero-home h1{--n:3}.intro .hero-home .hero-copy>div:first-child>p{--n:4}
+.intro .actions>a{--n:5}.intro .actions>a+a{--n:6}
+.intro .chain>p{--n:7}.intro .chain>div{--n:8}
+@media (min-width:1141px){
+.js.intro .main-nav>a{--from:-14px;animation:step-in .9s var(--ease) both;animation-delay:calc(.6s + var(--n)*.085s)}
+.intro .main-nav>:nth-child(1){--n:1}.intro .main-nav>:nth-child(2){--n:2}.intro .main-nav>:nth-child(3){--n:3}.intro .main-nav>:nth-child(4){--n:4}.intro .main-nav>:nth-child(5){--n:5}.intro .main-nav>:nth-child(6){--n:6}.intro .main-nav>:nth-child(7){--n:7}
+.intro .header-social{--n:8}
+.intro .hero-home h1{--n:9}.intro .hero-home .hero-copy>div:first-child>p{--n:10}
+.intro .actions>a{--n:11}.intro .actions>a+a{--n:12}
+.intro .chain>p{--n:13}.intro .chain>div{--n:14}
+}
+.js.intro:not(.opened) :is(.slide,.slide img,.logo,.header-social,.menu,.main-nav>a,.hero-home h1,.hero-home p,.actions>a,.chain>div){animation-play-state:paused!important}
+@keyframes photo-in{from{opacity:0}}
+@keyframes photo-settle{from{scale:1.06}}
+@keyframes step-in{from{opacity:0;transform:translateY(var(--from))}}
 
 /* home */
 .marquee{padding:72px 0 56px}
