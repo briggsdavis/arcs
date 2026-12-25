@@ -387,12 +387,16 @@ dt{font-size:14px;color:var(--grey)}
 .soon{min-height:72vh;display:flex;align-items:center;padding-bottom:72px}
 .soon p{margin-top:12px}
 
-/* approach: numbered cards that slide over each other under one green title */
-.pillars{padding-block:88px 40px}
-.beam{padding:24px 32px;background:var(--green);color:#fff;text-align:center;border-radius:20px 20px 0 0}
-.pillar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(620px,calc(100svh - 150px));margin-bottom:24px;background:#eff1ec;border-radius:0 0 20px 20px;overflow:hidden}
-.pillar:last-child{margin-bottom:0}
-.pillar-text{align-self:center;padding:40px 48px}
+/* approach: numbered full-width cards, each a deeper tint of green, that slide over each other under one green title */
+.pillars{--r:32px;padding-block:88px 40px}
+.beam{padding:24px 32px;background:var(--green);color:#fff;text-align:center;border-radius:var(--r) var(--r) 0 0}
+.pillar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(820px,calc(100svh - var(--beam,86px)));background:var(--tint);border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+.pillar:nth-of-type(1){--tint:#eff6ef}
+.pillar:nth-of-type(2){--tint:#e0eee2}
+.pillar:nth-of-type(3){--tint:#d0e5d4}
+.pillar:nth-of-type(4){--tint:#c0dcc6}
+.pillar-text{align-self:center;padding:48px 64px 48px max(40px,calc(50vw - 620px))}
+.pillar:nth-of-type(even) .pillar-text{padding-inline:64px max(40px,calc(50vw - 620px))}
 .pillar-title{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start;margin-bottom:22px}
 .pillar-number{min-width:44px;font:500 80px/.78 var(--head);letter-spacing:-.05em;color:var(--green)}
 .pillar h3{font-size:24px;line-height:1.25}
@@ -400,14 +404,15 @@ dt{font-size:14px;color:var(--grey)}
 .pillar .media{height:100%}
 .pillar .media img{position:absolute;inset:0}
 .pillar:nth-of-type(even) .media{order:-1}
-.js .pillars{--top:16px}
-.js .site-header:not(.away)~main .pillars{--top:calc(var(--header) + 16px)}
+.js .pillars{--top:0px}
+.js .site-header:not(.away)~main .pillars{--top:var(--header)}
 .js .beam{position:sticky;z-index:2;top:var(--top);margin-bottom:var(--last,0);transition:top .45s var(--ease)}
 .js .beam::before{content:'';position:absolute;z-index:-1;inset:-56px 0 50%;background:#fff;clip-path:inset(0 -2px)}
-.js .beam::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--green);border-radius:inherit}
+/* the title bar reaches down around the card's curved corners */
+.js .beam::after{content:'';position:absolute;z-index:-1;inset:0 0 calc(var(--r)*-1);border-radius:inherit;background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - .5px),var(--green) var(--r)) 0 100%/var(--r) var(--r) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--r) - .5px),var(--green) var(--r)) 100% 100%/var(--r) var(--r) no-repeat,linear-gradient(var(--green),var(--green)) 0 0/100% calc(100% - var(--r) + .5px) no-repeat}
 .js .beam{background:none;isolation:isolate}
 .js .beam+.pillar{margin-top:calc(var(--last,0px)*-1)}
-.js .pillar{position:sticky;top:min(var(--top) + var(--beam,80px),100svh - var(--h,0px) - 16px);transition:top .45s var(--ease);box-shadow:0 -10px 30px rgba(0,0,0,.1)}
+.js .pillar{position:sticky;top:min(var(--top) + var(--beam,80px),100svh - var(--h,0px));transition:top .45s var(--ease);box-shadow:0 -10px 30px rgba(0,0,0,.1)}
 .flow{margin:24px 0 0;padding:0;list-style:none}
 .flow li{position:relative;padding:0 0 18px 32px;font-weight:500;line-height:1.4}
 .flow li::before{content:'';position:absolute;left:0;top:4px;width:13px;height:13px;border-radius:50%;background:var(--green)}
@@ -607,7 +612,8 @@ dt{font-size:14px;color:var(--grey)}
 .closing.top{align-items:flex-end}
 .closing.top .callout{max-width:560px}
 .approach{display:block;margin-top:32px;padding-bottom:88px}
-.pillar{grid-template-columns:minmax(0,1fr);min-height:0}
+.pillar{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100svh - var(--beam,86px))}
+.pillar-text,.pillar:nth-of-type(even) .pillar-text{align-self:start;padding:36px 40px 48px}
 .pillar .media,.pillar:nth-of-type(even) .media{order:-1;height:auto;aspect-ratio:16/10}
 .stage-title p{display:none}
 .stage-title{margin-bottom:12px}
@@ -640,9 +646,9 @@ dt{font-size:14px;color:var(--grey)}
 .hero.hero-home>.slide img{object-position:var(--phone)}
 .hero-home::after{background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.05) 24%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.85) 100%)}
 .papers.grid h2{min-height:0}
-.pillars{padding-block:56px 24px}
+.pillars{--r:22px;padding-block:56px 24px}
 .beam{padding:16px 20px;font-size:22px}
-.pillar-text{padding:24px 22px 28px}
+.pillar-text,.pillar:nth-of-type(even) .pillar-text{padding:24px 22px 32px}
 .pillar-title{gap:16px;margin-bottom:16px}
 .pillar-number{min-width:0;font-size:56px}
 .pillar h3{font-size:20px}
